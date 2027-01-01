@@ -1,0 +1,6 @@
+workspace/
+# ground_truth/ is NOT ignored on purpose: it is your annotation work
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store

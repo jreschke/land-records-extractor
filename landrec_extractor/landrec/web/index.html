@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land records extraction viewer</title>
+<style>
+  :root {
+    --bg: #f4f3ef; --panel: #ffffff; --line: #dcd9d0; --ink: #1d1c19; --muted: #6b675e;
+    --accent: #1f4e79; --exp: #1d5fd1; --ok: #1a7f4b; --bad: #c0362c; --warn: #b7791f; --sel: #111;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 13px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; grid-template-columns: 230px minmax(0, 1fr) 500px; grid-template-rows: 100vh; }
+  button, select, input { font: inherit; color: inherit; }
+  button { border: 1px solid var(--line); background: var(--panel); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  select { border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; background: var(--panel); }
+
+  /* left: documents */
+  #docs { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; }
+  #docs h1 { font-size: 13px; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--line); letter-spacing: .02em; }
+  .doc { padding: 9px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .doc:hover { background: #f7f6f2; }
+  .doc.on { background: #e9eef4; box-shadow: inset 3px 0 0 var(--accent); }
+  .doc .nm { font-weight: 600; word-break: break-all; font-size: 12px; }
+  .doc .sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; display: flex; justify-content: space-between; }
+
+  /* centre: page */
+  #center { display: flex; flex-direction: column; min-width: 0; }
+  #bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  #bar .grp { display: flex; align-items: center; gap: 6px; }
+  #bar label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+  .sw.exp { border: 2px dashed var(--exp); }
+  .sw.ver { border: 2px solid var(--exp); background: rgba(29,95,209,.12); }
+  .sw.ok { background: rgba(26,127,75,.35); border: 1.5px solid var(--ok); }
+  .sw.bad { background: rgba(192,54,44,.3); border: 1.5px solid var(--bad); }
+  .sw.extra { background: rgba(183,121,31,.3); border: 1.5px solid var(--warn); }
+  .sw.low { background: rgba(192,54,44,.45); }
+  #stage { flex: 1; overflow: auto; padding: 14px; }
+  #page { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+  #page img { display: block; width: 100%; height: auto; user-select: none; }
+  #page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg .w { fill: transparent; stroke: none; }
+  svg.words .w { stroke: rgba(31,78,121,.45); stroke-width: 1; }
+  svg.low .w.lc { fill: rgba(192,54,44,.28); }
+  svg .w:hover, svg .w.hot { fill: rgba(255,214,10,.35); stroke: #8a6d00; stroke-width: 2; }
+  svg .exp { fill: none; stroke: var(--exp); stroke-width: 4; stroke-dasharray: 12 7; pointer-events: none; }
+  svg .exp.ver { stroke-dasharray: none; fill: rgba(29,95,209,.08); }
+  svg .pend { fill: rgba(255,214,10,.25); stroke: #8a6d00; stroke-width: 4; stroke-dasharray: 10 6; pointer-events: none; }
+  #svg { cursor: crosshair; }
+  #editor { border: 1px solid var(--accent); border-radius: 7px; padding: 10px 12px; margin-bottom: 12px; background: #f3f6fa; }
+  #editor label.f { display: block; margin: 7px 0 2px; font-weight: 600; font-size: 12px; }
+  #editor input[type=text], #editor select { width: 100%; border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; background: #fff; font-family: var(--mono); font-size: 12px; }
+  #editor select { font-family: inherit; }
+  .acts { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .acts button { padding: 1px 7px; font-size: 11px; }
+  .chip.verified { background: #dbe7fb; color: var(--exp); }
+  .num { text-align: right; font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  svg .f { stroke-width: 3; pointer-events: none; }
+  svg .f.match { fill: rgba(26,127,75,.22); stroke: var(--ok); }
+  svg .f.mismatch { fill: rgba(192,54,44,.2); stroke: var(--bad); }
+  svg .f.extra { fill: rgba(183,121,31,.2); stroke: var(--warn); }
+  svg .selbox { fill: none; stroke: var(--sel); stroke-width: 7; pointer-events: none; }
+  #empty { color: var(--muted); padding: 60px 30px; text-align: center; max-width: 520px; margin: 0 auto; }
+  code { font-family: var(--mono); font-size: 12px; background: #eceae4; padding: 1px 5px; border-radius: 3px; }
+
+  /* right: details */
+  #side { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-width: 0; }
+  #tabs { display: flex; border-bottom: 1px solid var(--line); }
+  #tabs button { flex: 1; border: 0; border-radius: 0; padding: 10px 6px; background: none; color: var(--muted); border-bottom: 2px solid transparent; }
+  #tabs button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .pane { flex: 1; overflow-y: auto; padding: 12px 14px; display: none; }
+  .pane.on { display: block; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 11.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px; border-bottom: 1px solid #ece9e1; vertical-align: top; word-break: break-word; }
+  tr.row { cursor: pointer; }
+  tr.row:hover { background: #f7f6f2; }
+  tr.row.on { background: #e9eef4; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .chip.match { background: #dff1e6; color: var(--ok); }
+  .chip.mismatch { background: #f8dedb; color: var(--bad); }
+  .chip.unscored { background: #ecebe6; color: var(--muted); }
+  .chip.missing { background: #ecebe6; color: var(--muted); }
+  .chip.extra { background: #f6e9d2; color: var(--warn); }
+  .val { font-family: var(--mono); font-size: 12px; }
+  .err { background: #f8dedb; color: var(--bad); padding: 6px 8px; border-radius: 5px; margin-bottom: 10px; }
+  .note { background: #f1efe9; padding: 7px 9px; border-radius: 5px; margin: 10px 0; }
+
+  #ocrtext { font-family: var(--mono); font-size: 12px; line-height: 1.7; }
+  #ocrtext .ln { display: flex; gap: 8px; }
+  #ocrtext .id { color: #a09b8e; flex: none; width: 34px; text-align: right; user-select: none; }
+  #ocrtext .tw { cursor: pointer; border-radius: 2px; padding: 0 1px; }
+  #ocrtext .tw.c1 { background: rgba(183,121,31,.22); }
+  #ocrtext .tw.c0 { background: rgba(192,54,44,.28); }
+  #ocrtext .tw:hover, #ocrtext .tw.hot { outline: 2px solid #8a6d00; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-family: var(--mono); font-size: 12px; }
+  .kv span:nth-child(odd) { color: var(--muted); }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; }
+  .formrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  #tip { position: fixed; pointer-events: none; background: #1d1c19; color: #fff; padding: 3px 7px; border-radius: 4px; font-family: var(--mono); font-size: 12px; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+
+<nav id="docs"><h1>Documents</h1><div id="doclist"></div></nav>
+
+<main id="center">
+  <div id="bar">
+    <div class="grp">
+      <button id="prev" title="Previous page">&larr;</button>
+      <span id="pageno" class="muted">&ndash;</span>
+      <button id="next" title="Next page">&rarr;</button>
+    </div>
+    <div class="grp">
+      <button id="zout" title="Zoom out">&minus;</button>
+      <button id="zfit">Fit</button>
+      <button id="zin" title="Zoom in">+</button>
+    </div>
+    <div class="grp">
+      <label title="Solid = verified by you, dashed = best guess from the index"><input type="checkbox" id="tExp" checked><span class="sw ver"></span><span class="sw exp"></span> Expected</label>
+      <label><input type="checkbox" id="tFound" checked><span class="sw ok"></span><span class="sw bad"></span><span class="sw extra"></span> Found</label>
+      <label><input type="checkbox" id="tWords"> Word boxes</label>
+      <label><input type="checkbox" id="tLow"><span class="sw low"></span> Low confidence</label>
+    </div>
+  </div>
+  <div id="stage">
+    <div id="empty">No documents in the workspace yet.<br><br>Run <code>python -m landrec run</code> in the project folder, then reload this page.</div>
+    <div id="page" hidden><img id="img" alt=""><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  </div>
+</main>
+
+<aside id="side">
+  <div id="tabs">
+    <button data-tab="fields" class="on">Fields</button>
+    <button data-tab="text">OCR text</button>
+    <button data-tab="runs">OCR runs</button>
+    <button data-tab="report">Report</button>
+  </div>
+  <div class="pane on" id="pane-fields"></div>
+  <div class="pane" id="pane-text"></div>
+  <div class="pane" id="pane-runs"></div>
+  <div class="pane" id="pane-report"></div>
+</aside>
+<div id="tip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = async (url, body, method) => {
+  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : method ? {method} : undefined);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+};
+
+const S = {docs: [], doc: null, fields: null, page: 1, ocr: null, viewRun: null, zoom: null, sel: null, engines: null, edit: null};
+
+// ---------- documents ----------
+async function loadDocs(keep) {
+  S.docs = await api('/api/docs');
+  $('#doclist').innerHTML = S.docs.map(d => {
+    const s = d.summary;
+    return `<div class="doc${S.doc && S.doc.doc_id === d.doc_id ? ' on' : ''}" data-id="${esc(d.doc_id)}">
+      <div class="nm">${esc(d.name)}</div>
+      <div class="sub"><span>${d.n_pages} page${d.n_pages > 1 ? 's' : ''}</span><span>${s ? `${s.match}/${s.expected} matched` : ''}</span></div></div>`;
+  }).join('');
+  if (!keep && S.docs.length) openDoc(S.docs[0].doc_id);
+}
+$('#doclist').onclick = e => { const d = e.target.closest('.doc'); if (d) openDoc(d.dataset.id); };
+
+async function openDoc(id, page) {
+  [S.doc, S.fields] = await Promise.all([api(`/api/docs/${id}`), api(`/api/docs/${id}/fields`)]);
+  S.sel = null; S.viewRun = null; S.edit = null;
+  document.querySelectorAll('.doc').forEach(d => d.classList.toggle('on', d.dataset.id === id));
+  $('#empty').hidden = true; $('#page').hidden = false;
+  renderFields();
+  await gotoPage(page || 1);
+}
+
+// ---------- page ----------
+async function gotoPage(n) {
+  S.page = Math.max(1, Math.min(S.doc.n_pages, n));
+  const pm = pageMeta();
+  $('#pageno').textContent = `Page ${S.page} / ${S.doc.n_pages}`;
+  $('#img').src = `/api/docs/${S.doc.doc_id}/pages/${S.page}/image`;
+  $('#svg').setAttribute('viewBox', `0 0 ${pm.width} ${pm.height}`);
+  if (S.zoom === null) fit(); else applyZoom();
+  const run = S.viewRun || pm.active;
+  try { S.ocr = await api(`/api/docs/${S.doc.doc_id}/pages/${S.page}/ocr${run ? '?run=' + encodeURIComponent(run) : ''}`); }
+  catch { S.ocr = {words: [], run: '(none)', metrics: {}}; }
+  drawOverlay(); renderText(); renderRuns(); loadReport();
+}
+const pageMeta = () => S.doc.pages.find(p => p.page === S.page);
+function fit() { const pm = pageMeta(); S.zoom = Math.min(1.6, ($('#stage').clientWidth - 30) / pm.width); applyZoom(); }
+function applyZoom() { $('#page').style.width = Math.round(pageMeta().width * S.zoom) + 'px'; }
+$('#prev').onclick = () => gotoPage(S.page - 1);
+$('#next').onclick = () => gotoPage(S.page + 1);
+$('#zin').onclick = () => { S.zoom *= 1.25; applyZoom(); };
+$('#zout').onclick = () => { S.zoom /= 1.25; applyZoom(); };
+$('#zfit').onclick = fit;
+for (const id of ['tExp', 'tFound', 'tWords', 'tLow']) $('#' + id).onchange = drawOverlay;
+
+const rect = (b, cls, pad = 0, extra = '') =>
+  `<rect class="${cls}" x="${b[0] - pad}" y="${b[1] - pad}" width="${b[2] - b[0] + 2 * pad}" height="${b[3] - b[1] + 2 * pad}" ${extra}/>`;
+
+function drawOverlay() {
+  if (!S.doc) return;
+  const svg = $('#svg'), out = [];
+  svg.setAttribute('class', ($('#tWords').checked ? 'words ' : '') + ($('#tLow').checked ? 'low' : ''));
+  const here = boxes => (boxes || []).filter(b => b.page === S.page);
+  const F = S.fields || {expected: [], found: [], comparison: []};
+  if ($('#tFound').checked) {
+    const status = {};
+    F.comparison.forEach(r => { if (r.f !== null) status[r.f] = r.status; });
+    F.found.forEach((f, i) => here(f.boxes).forEach(b => out.push(rect(b.box, 'f ' + (status[i] || 'extra'), 4))));
+  }
+  if ($('#tExp').checked) F.expected.forEach(e => here(e.boxes).forEach(b => out.push(rect(b.box, e.verified ? 'exp ver' : 'exp', 12))));
+  (S.ocr?.words || []).forEach((w, i) =>
+    out.push(rect([w.x0, w.y0, w.x1, w.y1], 'w' + (w.conf < 0.6 ? ' lc' : ''), 0, `data-i="${i}"`)));
+  if (S.sel !== null) {
+    const r = F.comparison[S.sel];
+    if (r) [...(r.e !== null ? F.expected[r.e].boxes : []), ...(r.f !== null ? F.found[r.f].boxes : [])]
+      .filter(b => b.page === S.page).forEach(b => out.push(rect(b.box, 'selbox', 20)));
+  }
+  if (S.edit) here(S.edit.boxes).forEach(b => out.push(rect(b.box, 'pend', 6)));
+  svg.innerHTML = out.join('');
+}
+
+// ---------- drag on the page to mark a region ----------
+let drag = null, dragged = false;
+const pagePt = e => { const r = $('#svg').getBoundingClientRect(), pm = pageMeta();
+  return [(e.clientX - r.left) * pm.width / r.width, (e.clientY - r.top) * pm.height / r.height]; };
+const wordsIn = b => (S.ocr?.words || []).filter(w => { const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
+  return cx >= b[0] && cx <= b[2] && cy >= b[1] && cy <= b[3]; });
+$('#svg').addEventListener('mousedown', e => {
+  if (e.button !== 0 || !S.doc) return;
+  const [x, y] = pagePt(e); drag = {x0: x, y0: y, shift: e.shiftKey}; dragged = false; e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  const [x, y] = pagePt(e), b = [Math.min(drag.x0, x), Math.min(drag.y0, y), Math.max(drag.x0, x), Math.max(drag.y0, y)];
+  drag.box = b; dragged = (b[2] - b[0]) * S.zoom > 6 && (b[3] - b[1]) * S.zoom > 6;
+  let r = $('#dragrect');
+  if (!r) { r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.id = 'dragrect'; r.setAttribute('class', 'pend'); $('#svg').appendChild(r); }
+  r.setAttribute('x', b[0]); r.setAttribute('y', b[1]); r.setAttribute('width', b[2] - b[0]); r.setAttribute('height', b[3] - b[1]);
+});
+window.addEventListener('mouseup', () => {
+  if (!drag) return;
+  const d = drag; drag = null; $('#dragrect')?.remove();
+  if (!dragged) return;
+  const ws = wordsIn(d.box), text = ws.map(w => w.text).join(' ');
+  // snap to the words inside; keep the drawn box when OCR found nothing there (e.g. handwriting)
+  const box = ws.length ? [Math.min(...ws.map(w => w.x0)), Math.min(...ws.map(w => w.y0)), Math.max(...ws.map(w => w.x1)), Math.max(...ws.map(w => w.y1))] : d.box.map(v => Math.round(v));
+  const region = {page: S.page, box};
+  if (S.edit) {                                   // editor already open: replace its region, or add one with Shift
+    syncEdit();
+    if (d.shift) { S.edit.boxes.push(region); S.edit.text = (S.edit.text + ' ' + text).trim(); S.edit.ocrText = (S.edit.ocrText + ' ' + text).trim(); }
+    else { S.edit.boxes = [region]; S.edit.text = text; S.edit.ocrText = text; if (S.edit.target.startsWith('n:')) S.edit.value = text; }
+    showTab('fields'); renderFields(); drawOverlay();
+  } else {
+    const r = S.sel !== null ? S.fields.comparison[S.sel] : null;
+    const target = r && r.e !== null ? 'e:' + r.e : 'n:' + Object.keys(S.engines.fields)[0];
+    openEditor({target, boxes: [region], text, ocrText: text, value: r && r.e !== null ? S.fields.expected[r.e].value : text});
+  }
+});
+
+// word hover: tooltip + link to the OCR text pane
+const tip = $('#tip');
+$('#svg').addEventListener('mousemove', e => {
+  const i = e.target.dataset?.i;
+  if (i === undefined) { tip.style.display = 'none'; hot(null); return; }
+  const w = S.ocr.words[i];
+  tip.textContent = `${w.text}   conf ${(w.conf * 100).toFixed(0)}%${w.approx ? '   (box interpolated)' : ''}`;
+  tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px';
+  hot(i);
+});
+$('#svg').addEventListener('mouseleave', () => { tip.style.display = 'none'; hot(null); });
+$('#svg').addEventListener('click', e => {
+  const i = e.target.dataset?.i; if (i === undefined || dragged) return;
+  showTab('text'); document.querySelector(`.tw[data-i="${i}"]`)?.scrollIntoView({block: 'center'});
+});
+function hot(i) {
+  document.querySelectorAll('.hot').forEach(n => n.classList.remove('hot'));
+  if (i === null) return;
+  document.querySelector(`.tw[data-i="${i}"]`)?.classList.add('hot');
+  document.querySelector(`.w[data-i="${i}"]`)?.classList.add('hot');
+}
+
+// ---------- fields ----------
+function openEditor(o) {
+  S.edit = {target: o.target, boxes: o.boxes || [], text: o.text || '', ocrText: o.ocrText ?? o.text ?? '', value: o.value || '', onPage: o.onPage !== false};
+  showTab('fields'); renderFields(); drawOverlay();
+  $('#pane-fields').scrollTop = 0;
+}
+function syncEdit() {                              // keep what was typed when the form is redrawn
+  if (!S.edit || !$('#edValue')) return;
+  S.edit.target = $('#edTarget').value; S.edit.value = $('#edValue').value; S.edit.text = $('#edText').value; S.edit.onPage = !$('#edOff').checked;
+}
+function closeEditor() { S.edit = null; renderFields(); drawOverlay(); }
+async function saveTruth(body) {
+  try { S.fields = await api(`/api/docs/${S.doc.doc_id}/truth`, body); }
+  catch (e) { alert('Could not save: ' + e.message); return; }
+  S.edit = null; S.sel = null; renderFields(); drawOverlay(); loadDocs(true); loadReport();
+}
+function editorHtml() {
+  const F = S.fields, ed = S.edit;
+  const existing = F.expected.map((e, i) => `<option value="e:${i}" ${ed.target === 'e:' + i ? 'selected' : ''}>${esc(e.label)}: ${esc(e.value)}</option>`).join('');
+  const fresh = Object.keys(S.engines.fields).map(n => `<option value="n:${n}" ${ed.target === 'n:' + n ? 'selected' : ''}>${esc(n.replace(/_/g, ' '))}</option>`).join('');
+  const pages = [...new Set(ed.boxes.map(b => b.page))].join(', ');
+  return `<div id="editor">
+    <b>Set expected value</b>
+    <label class="f">Field</label>
+    <select id="edTarget"><optgroup label="Existing expected value">${existing}</optgroup><optgroup label="Add a new expected value">${fresh}</optgroup></select>
+    <label class="f">Value <span class="muted" style="font-weight:400">— the normalised answer extraction is scored against</span></label>
+    <input type="text" id="edValue" value="${esc(ed.value)}">
+    <label class="f">Text on the page <span class="muted" style="font-weight:400">— exactly as printed; OCR engines are scored against this</span></label>
+    <input type="text" id="edText" value="${esc(ed.text)}">
+    <div class="muted small" style="margin-top:6px">${ed.boxes.length
+      ? `${ed.boxes.length} region${ed.boxes.length > 1 ? 's' : ''} on page ${pages} &middot; OCR read &ldquo;${esc(ed.ocrText)}&rdquo;`
+      : 'No region yet. Drag over the text on the page.'}<br>Drag on the page to replace the region; Shift-drag to add one (values that wrap a line or a page).</div>
+    <div class="formrow"><label><input type="checkbox" id="edOff" ${ed.onPage ? '' : 'checked'}> Not printed on the page (keep the value only)</label></div>
+    <div class="formrow"><button class="primary" id="edSave">Save as verified</button><button id="edCancel">Cancel</button></div>
+  </div>`;
+}
+function wireEditor() {
+  $('#edTarget').onchange = e => {
+    const v = e.target.value;
+    $('#edValue').value = v.startsWith('e:') ? S.fields.expected[+v.slice(2)].value : (S.edit.ocrText || $('#edValue').value);
+  };
+  $('#edCancel').onclick = closeEditor;
+  $('#edSave').onclick = () => {
+    syncEdit();
+    const ed = S.edit, ex = ed.target.startsWith('e:') ? S.fields.expected[+ed.target.slice(2)] : null;
+    const name = ex ? ex.name : ed.target.slice(2);
+    saveTruth({id: ex?.id || null, name, label: ex?.label || null, index_value: ex ? ex.index_value : null,
+               value: ed.value, text: ed.onPage ? ed.text : '', boxes: ed.onPage ? ed.boxes : [], on_page: ed.onPage,
+               ocr_at_capture: {run: S.ocr?.run || null, text: ed.ocrText}});
+  };
+}
+function renderFields() {
+  const F = S.fields, s = F.summary;
+  const rows = F.comparison.map((r, i) => {
+    const e = r.e !== null ? F.expected[r.e] : null, f = r.f !== null ? F.found[r.f] : null;
+    const eNote = !e ? '' : (e.verified ? '<span class="chip verified">verified</span> ' : '') +
+      (!e.on_page ? 'not printed on the page' : e.located ? `page ${[...new Set(e.boxes.map(b => b.page))].join(', ')}: &ldquo;${esc(e.text)}&rdquo;`
+        : r.name === 'doc_type' ? 'classification, no location' : 'not located in the OCR text');
+    const fNote = !f ? '' : `${esc(f.source)} &middot; ${(f.confidence * 100).toFixed(0)}%` +
+      (f.grounded ? ` &middot; OCR &ldquo;${esc(f.ocr_text)}&rdquo;` : ' &middot; <b>ungrounded</b>');
+    const acts = [
+      e && !e.verified && e.located ? `<button data-do="confirm" data-i="${i}" title="The dashed box is the right place and the text is right">Confirm</button>` : '',
+      e ? `<button data-do="edit" data-i="${i}">Edit</button>` : '',
+      f && f.grounded ? `<button data-do="usefound" data-i="${i}" title="Start from the found value and its location">Use found</button>` : '',
+      e && e.verified ? `<button data-do="reset" data-i="${i}" title="Remove your verified entry">${e.origin === 'manual' ? 'Delete' : 'Reset'}</button>` : ''].join('');
+    return `<tr class="row${S.sel === i ? ' on' : ''}" data-i="${i}">
+      <td><b>${esc(r.label)}</b><br><span class="chip ${r.status}">${r.status}</span>${r.loc === 'off' ? ' <span class="chip mismatch" title="The value matches but was read from a different place than the verified location">wrong place</span>' : ''}</td>
+      <td><span class="val">${esc(r.expected ?? '—')}</span><div class="muted small">${eNote}</div></td>
+      <td><span class="val">${esc(r.found ?? '—')}</span><div class="muted small">${fNote}</div><div class="acts">${acts}</div></td></tr>`;
+  }).join('');
+  $('#pane-fields').innerHTML = `
+    ${S.edit ? editorHtml() : ''}
+    <div class="head"><div><b>${s.match} of ${s.expected}</b> expected values matched
+      <div class="muted small">${s.verified ?? 0} verified by you &middot; ${s.located} of ${s.expected} have a location</div></div>
+      <button id="rex" title="Re-run the regex / ML / LLM stage on the active OCR">Re-run extraction</button></div>
+    ${(F.errors || []).map(e => `<div class="err">${esc(e)}</div>`).join('')}
+    <table><thead><tr><th>Field</th><th>Expected</th><th>Found (extracted)</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="note small muted"><b>Drag over text on the page</b> to set it as an expected value. Dashed boxes are a best guess from the index; solid boxes are verified and saved to the ground-truth file. Click a row to jump to it.</div>`;
+  if (S.edit) wireEditor();
+  $('#rex').onclick = async ev => {
+    ev.target.disabled = true; ev.target.textContent = 'Running…';
+    try { S.fields = await api(`/api/docs/${S.doc.doc_id}/extract`, {}); } catch (e) { alert(e.message); }
+    S.sel = null; renderFields(); drawOverlay(); loadDocs(true); loadReport();
+  };
+}
+$('#pane-fields').addEventListener('click', async e => {
+  const btn = e.target.closest('button[data-do]');
+  if (btn) {
+    const r = S.fields.comparison[+btn.dataset.i], ex = r.e !== null ? S.fields.expected[r.e] : null, f = r.f !== null ? S.fields.found[r.f] : null;
+    if (btn.dataset.do === 'confirm') saveTruth({name: ex.name, label: ex.label, index_value: ex.index_value, value: ex.value, text: ex.text, boxes: ex.boxes, ocr_at_capture: {run: 'index-locate', text: ex.text}});
+    if (btn.dataset.do === 'edit') openEditor({target: 'e:' + r.e, boxes: ex.boxes.slice(), text: ex.text, value: ex.value, onPage: ex.on_page});
+    if (btn.dataset.do === 'usefound') openEditor({target: ex ? 'e:' + r.e : 'n:' + f.name, boxes: f.boxes.slice(), text: f.ocr_text, value: ex ? ex.value : f.value});
+    if (btn.dataset.do === 'reset') {
+      try { S.fields = await api(`/api/docs/${S.doc.doc_id}/truth/${ex.id}`, null, 'DELETE'); } catch (err) { alert(err.message); return; }
+      S.sel = null; renderFields(); drawOverlay(); loadDocs(true); loadReport();
+    }
+    return;
+  }
+  if (e.target.closest('#editor')) return;
+  const tr = e.target.closest('tr.row'); if (!tr) return;
+  S.sel = +tr.dataset.i;
+  const r = S.fields.comparison[S.sel];
+  const boxes = [...(r.f !== null ? S.fields.found[r.f].boxes : []), ...(r.e !== null ? S.fields.expected[r.e].boxes : [])];
+  document.querySelectorAll('tr.row').forEach(n => n.classList.toggle('on', n === tr));
+  const go = boxes.length && !boxes.some(b => b.page === S.page) ? gotoPage(boxes[0].page) : Promise.resolve(drawOverlay());
+  go.then(() => {
+    const b = boxes.find(b => b.page === S.page); if (!b) return;
+    const st = $('#stage'), k = $('#page').clientWidth / pageMeta().width;
+    st.scrollTo({top: Math.max(0, b.box[1] * k - st.clientHeight / 3), behavior: 'smooth'});
+  });
+});
+
+// ---------- report ----------
+async function loadReport() {
+  if (!S.doc) return;
+  let R; try { R = await api(`/api/docs/${S.doc.doc_id}/report`); } catch { return; }
+  const sec = v => v == null ? '—' : (+v).toFixed(v < 10 ? 2 : 1) + ' s';
+  const pct = v => v == null ? '—' : (v * 100).toFixed(0) + '%';
+  const acc = R.ocr_accuracy.map(a => `<tr title="${esc(a.details.map(d => `${d.name}: read “${d.read}” / true “${d.truth}”`).join('\n'))}">
+      <td><b>${esc(a.run)}</b></td><td class="num">${a.fields}</td><td class="num">${a.exact}</td><td class="num">${(a.cer * 100).toFixed(1)}%</td><td class="num">${(a.text_cer * 100).toFixed(1)}%</td></tr>`).join('');
+  const src = Object.entries(R.by_source).map(([n, s]) => `<tr><td><b>${esc(n)}</b></td><td class="num">${s.found}</td><td class="num">${s.match}</td>
+      <td class="num">${pct(s.precision)}</td><td class="num">${pct(s.recall)}</td><td class="num">${sec(s.seconds)}</td></tr>`).join('');
+  const runs = R.ocr_runs.map(r => `<tr><td><b>${esc(r.run)}</b>${r.active_pages ? ` <span class="muted small">active on ${r.active_pages}</span>` : ''}</td>
+      <td class="num">${r.pages}</td><td class="num">${sec(r.seconds)}</td><td class="num">${sec(r.seconds / r.pages)}</td><td class="num">${sec(r.preprocess_s)}</td><td class="num">${sec(r.engine_s)}</td></tr>`).join('');
+  const ex = Object.entries(R.extract_timing).map(([k, v]) => `<span>${esc(k.replace(/_s$/, '').replace(/_/g, ' '))}</span><span>${sec(v)}</span>`).join('');
+  const usage = Object.entries(R.usage || {}).map(([n, u]) => `<span>${esc(n)} calls / tokens in / out</span><span>${u.calls} / ${u.prompt_tokens} / ${u.completion_tokens}</span>`).join('');
+  const L = R.last_run, m = L?.machine;
+  const stages = L ? Object.entries(L.stages).map(([n, s]) => `<tr><td><b>${esc(n)}</b></td><td class="num">${s.pages}</td><td class="num">${sec(s.wall_s)}</td>
+      <td class="num">${sec(s.cpu_s)}</td><td class="num">${s.peak_rss_mb ?? '—'} MB</td><td class="num">${sec(s.s_per_page)}</td></tr>`).join('') : '';
+  $('#pane-report').innerHTML = `
+    <h3 style="margin-top:0">OCR accuracy on verified text</h3>
+    ${acc ? `<table><thead><tr><th>Run</th><th class="num">Fields</th><th class="num">Exact</th><th class="num">Char. error</th><th class="num" title="Best match anywhere on the page: reading errors only, word placement ignored">Text only</th></tr></thead><tbody>${acc}</tbody></table>
+      <div class="muted small" style="margin-top:4px">Each run's text inside your verified boxes, compared with the text you confirmed. Hover a row for the details.</div>`
+      : '<div class="note small muted">No verified text for this document yet. Confirm or mark expected values on the Fields tab, then every OCR run stored for these pages is scored against them here.</div>'}
+    <h3>Extraction by method</h3>
+    ${src ? `<table><thead><tr><th>Method</th><th class="num">Found</th><th class="num">Correct</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">Time</th></tr></thead><tbody>${src}</tbody></table>` : '<div class="muted small">No extraction method is enabled.</div>'}
+    <h3>Time for this document</h3>
+    <table><thead><tr><th>OCR run</th><th class="num">Pages</th><th class="num">Total</th><th class="num">Per page</th><th class="num">Clean-up</th><th class="num">Engine</th></tr></thead><tbody>${runs}</tbody></table>
+    <div class="kv" style="margin-top:8px"><span>render</span><span>${sec(R.render.render_s)}</span><span>scan metrics</span><span>${sec(R.render.metrics_s)}</span>${ex}${usage}</div>
+    <h3>Last pipeline run</h3>
+    ${L ? `<div class="muted small">${esc(L.command)} &middot; ${esc(L.started)} &middot; ${m.cpu_physical ?? '?'} cores, ${m.ram_gb ?? '?'} GB RAM &middot; threads: ${esc(JSON.stringify(L.concurrency))}</div>
+      <table><thead><tr><th>Stage</th><th class="num">Pages</th><th class="num">Wall</th><th class="num">CPU</th><th class="num">Peak memory</th><th class="num">Per page</th></tr></thead><tbody>${stages}</tbody></table>
+      <div class="muted small" style="margin-top:4px">Full breakdown and a projection to a larger set: <code>python -m landrec report --pages 100000</code></div>` : '<div class="muted small">No run recorded yet.</div>'}
+    <div class="note small muted">Ground-truth file: <code>${esc(R.truth_file)}</code></div>`;
+}
+
+// ---------- OCR text ----------
+function renderText() {
+  const o = S.ocr, m = o.metrics || {}, lines = new Map();
+  o.words.forEach((w, i) => { if (!lines.has(w.line)) lines.set(w.line, []); lines.get(w.line).push([w, i]); });
+  let n = 0;
+  const body = [...lines.values()].map(ws => `<div class="ln"><span class="id">L${String(++n).padStart(3, '0')}</span><span>` +
+    ws.map(([w, i]) => `<span class="tw ${w.conf < 0.6 ? 'c0' : w.conf < 0.8 ? 'c1' : ''}" data-i="${i}" title="conf ${(w.conf * 100).toFixed(0)}%">${esc(w.text)}</span>`).join(' ') +
+    '</span></div>').join('');
+  const viewing = S.viewRun && S.viewRun !== pageMeta().active;
+  $('#pane-text').innerHTML = `
+    <div class="head"><div><b>${esc(o.run)}</b>${viewing ? ' <span class="chip extra">not the active run</span>' : ''}
+      <div class="muted small">${m.n_words ?? 0} words &middot; mean confidence ${((m.mean_conf ?? 0) * 100).toFixed(0)}% &middot; ${((m.low_conf_share ?? 0) * 100).toFixed(0)}% low</div></div></div>
+    <div class="muted small" style="margin-bottom:8px"><span class="tw c1">amber</span> under 80% confidence &nbsp; <span class="tw c0">red</span> under 60%${o.granularity && o.granularity !== 'word' ? ` &nbsp;&middot;&nbsp; this engine returns ${esc(o.granularity)} boxes; word boxes are interpolated` : ''}</div>
+    <div id="ocrtext">${body || '<span class="muted">No text on this page.</span>'}</div>`;
+}
+$('#pane-text').addEventListener('mouseover', e => { const i = e.target.dataset?.i; hot(i === undefined ? null : i); });
+$('#pane-text').addEventListener('click', e => {
+  const i = e.target.dataset?.i; if (i === undefined) return;
+  const w = S.ocr.words[i], st = $('#stage'), k = $('#page').clientWidth / pageMeta().width;
+  st.scrollTo({top: Math.max(0, w.y0 * k - st.clientHeight / 3), behavior: 'smooth'}); hot(i);
+});
+
+// ---------- OCR runs / re-OCR ----------
+function renderRuns() {
+  const pm = pageMeta(), q = pm.quality || {}, log = (S.doc.routing || {})[String(S.page)] || {};
+  const shown = S.viewRun || pm.active;
+  const runs = (pm.runs || []).map(r => `<tr>
+      <td><b>${esc(r.run)}</b>${r.run === pm.active ? ' <span class="chip match">active</span>' : ''}
+        <div class="muted small">${r.n_words} words &middot; conf ${(r.metrics.mean_conf * 100).toFixed(0)}% &middot; low ${(r.metrics.low_conf_share * 100).toFixed(0)}% &middot; garbage ${(r.metrics.garbage_ratio * 100).toFixed(0)}% &middot; ${r.elapsed_s}s</div></td>
+      <td style="white-space:nowrap;text-align:right">
+        <button data-view="${esc(r.run)}" ${r.run === shown ? 'disabled' : ''}>${r.run === shown ? 'Showing' : 'Show'}</button>
+        ${r.run === pm.active ? '' : `<button data-act="${esc(r.run)}">Make active</button>`}</td></tr>`).join('');
+  const E = S.engines;
+  $('#pane-runs').innerHTML = `
+    <h3 style="margin-top:0">Page ${S.page} scan metrics</h3>
+    <div class="kv">${Object.entries(q).filter(([k]) => k !== 'abs_skew_deg').map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('')}
+      <span>image</span><span>${pm.width}&times;${pm.height} (${esc(pm.image_source)})</span></div>
+    <h3>Router decision</h3>
+    <div class="small">${log.error ? `<div class="err">${esc(log.error)}</div>` : `
+      Rules applied: ${log.rules?.length ? log.rules.map(esc).join(', ') : '<span class="muted">none</span>'}<br>
+      First pass: <code>${esc(log.first || '—')}</code><br>
+      ${log.triggers?.length ? `Re-OCR triggered by: ${log.triggers.map(esc).join('; ')}<br>Also tried: ${log.tried.map(t => `<code>${esc(t)}</code>`).join(' ')}` : '<span class="muted">Re-OCR not triggered.</span>'}`}</div>
+    <h3>Runs for this page</h3>
+    <table><tbody>${runs || '<tr><td class="muted">No runs yet.</td></tr>'}</tbody></table>
+    <h3>Re-OCR</h3>
+    <div class="formrow"><label>Engine <select id="reEng">${E.engines.map(e =>
+      `<option value="${esc(e.name)}" ${e.available ? '' : 'disabled'}>${esc(e.name)}${e.available ? '' : ' — not installed'}${e.local ? '' : ' (cloud)'}</option>`).join('')}</select></label>
+      <label>Pages <select id="reScope"><option value="page">This page</option><option value="all">All pages</option></select></label></div>
+    <div class="muted small">Clean-up steps, applied in this order:</div>
+    <div class="steps">${['remove_color', 'deskew', 'upscale', 'denoise', 'contrast', 'binarize'].filter(s => E.preprocess.includes(s)).map(s =>
+      `<label><input type="checkbox" class="reStep" value="${s}"> ${s}</label>`).join('')}</div>
+    <div class="formrow"><label><input type="checkbox" id="reAct" checked> Make the new run active and re-extract</label></div>
+    <div class="formrow"><button class="primary" id="reGo">Run OCR</button><span id="reMsg" class="muted small"></span></div>
+    <div class="note small muted">${E.engines.filter(e => !e.available).map(e => `<b>${esc(e.name)}</b>: ${esc(e.reason)}`).join('<br>') || 'All engines are installed.'}</div>`;
+  $('#reGo').onclick = reocr;
+}
+$('#pane-runs').addEventListener('click', async e => {
+  const v = e.target.dataset?.view, a = e.target.dataset?.act;
+  if (v) { S.viewRun = v; await gotoPage(S.page); showTab('text'); }
+  if (a) {
+    e.target.disabled = true;
+    try { await api(`/api/docs/${S.doc.doc_id}/activate`, {page: S.page, run: a}); } catch (err) { alert(err.message); }
+    await refresh();
+  }
+});
+async function reocr() {
+  const btn = $('#reGo'), msg = $('#reMsg');
+  const body = {engine: $('#reEng').value, preprocess: [...document.querySelectorAll('.reStep:checked')].map(c => c.value),
+                pages: $('#reScope').value === 'page' ? [S.page] : null, activate: $('#reAct').checked};
+  btn.disabled = true; msg.textContent = 'Running OCR…';
+  try {
+    const r = await api(`/api/docs/${S.doc.doc_id}/reocr`, body);
+    const bad = r.runs.filter(x => x.error);
+    S.viewRun = body.activate ? null : (r.runs.find(x => x.run) || {}).run;
+    await refresh();
+    if (bad.length) $('#reMsg').textContent = `${bad.length} page(s) failed: ` + bad.map(x => `p${x.page} ${x.error}`).join('; ');
+  } catch (err) { msg.textContent = 'Failed: ' + err.message; btn.disabled = false; }
+}
+async function refresh() {
+  const id = S.doc.doc_id, page = S.page, view = S.viewRun, tab = document.querySelector('#tabs .on').dataset.tab;
+  await openDoc(id, page);
+  if (view) { S.viewRun = view; await gotoPage(page); }
+  showTab(tab); loadDocs(true);
+}
+
+// ---------- tabs / keys ----------
+function showTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t));
+}
+$('#tabs').onclick = e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.edit) return closeEditor();
+  if (!S.doc || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'Escape' && S.edit) closeEditor();
+  if (e.key === 'ArrowRight') gotoPage(S.page + 1);
+  if (e.key === 'ArrowLeft') gotoPage(S.page - 1);
+});
+
+(async () => { S.engines = await api('/api/engines'); await loadDocs(); })();
+</script>
+</body>
+</html>

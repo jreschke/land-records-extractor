@@ -1,0 +1,256 @@
+{
+ "doc_id": "2005-06-13_EASEMENT_B12659-P182_2005105105",
+ "fields": [
+  {
+   "id": "363f99dd",
+   "name": "doc_type",
+   "label": "Doc Type",
+   "value": "EASEMENT",
+   "text": "",
+   "on_page": false,
+   "boxes": [],
+   "index_value": "EASEMENT",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": ""
+   },
+   "updated": "2026-11-18T03:52:16+00:00"
+  },
+  {
+   "id": "cd4a5d3f",
+   "name": "instrument_number",
+   "label": "Instrument Number",
+   "value": "2005105105",
+   "text": "2005105105",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1297.0,
+      472.0,
+      1441.0,
+      491.0
+     ]
+    }
+   ],
+   "index_value": "2005105105",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "@oOSLOSLNSs"
+   },
+   "updated": "2026-11-18T03:52:40+00:00"
+  },
+  {
+   "id": "9b4db208",
+   "name": "recorded_date",
+   "label": "Recorded Date",
+   "value": "2005-06-13",
+   "text": "06/13/2005",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1312.0,
+      522.0,
+      1455.0,
+      543.0
+     ]
+    }
+   ],
+   "index_value": "2005-06-13",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "O6/13/2005"
+   },
+   "updated": "2026-11-18T03:52:57+00:00"
+  },
+  {
+   "id": "61b72e23",
+   "name": "book_page",
+   "label": "Book / Page",
+   "value": "12659/182",
+   "text": "12659 PG 0182",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1271.0,
+      496.0,
+      1455.0,
+      517.0
+     ]
+    }
+   ],
+   "index_value": "12659/182",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "L265? FG OLE2"
+   },
+   "updated": "2026-11-18T03:53:42+00:00"
+  },
+  {
+   "id": "00016a6a",
+   "name": "town",
+   "label": "Town",
+   "value": "LAKEWOOD",
+   "text": "Lakewood,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      753.0,
+      647.0,
+      876.0,
+      670.0
+     ]
+    }
+   ],
+   "index_value": "LAKEWOOD",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "Lakewood,"
+   },
+   "updated": "2026-11-18T03:53:45+00:00"
+  },
+  {
+   "id": "2792d28d",
+   "name": "direct_party",
+   "label": "Grantor",
+   "value": "528 LLC",
+   "text": "528, LLC,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      168.0,
+      591.0,
+      272.0,
+      613.0
+     ]
+    }
+   ],
+   "index_value": "528 LLC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "528, LLC,"
+   },
+   "updated": "2026-11-18T03:53:56+00:00"
+  },
+  {
+   "id": "49ebe8b8",
+   "name": "return_to",
+   "label": "Return To",
+   "value": "528 LLC",
+   "text": "528, LLC,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      168.0,
+      591.0,
+      272.0,
+      613.0
+     ]
+    }
+   ],
+   "index_value": "528 LLC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "528, LLC,"
+   },
+   "updated": "2026-11-18T03:53:58+00:00"
+  },
+  {
+   "id": "30a9c0bc",
+   "name": "indirect_party",
+   "label": "Grantee",
+   "value": "EXCEL CORPORATE PARK II LLC",
+   "text": "Excel Corporate Park Il, L.L.C.,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      169.0,
+      833.0,
+      513.0,
+      860.0
+     ]
+    }
+   ],
+   "index_value": "EXCEL CORPORATE PARK II LLC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "Excel Corporate Park Il, L-L.C.,"
+   },
+   "updated": "2026-11-18T03:54:33+00:00"
+  },
+  {
+   "id": "edcd8643",
+   "name": "lot",
+   "label": "Lot",
+   "value": "1.01",
+   "text": "1.01",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      574.0,
+      1263.0,
+      615.0,
+      1282.0
+     ]
+    }
+   ],
+   "index_value": "1.01",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "1.01"
+   },
+   "updated": "2026-11-18T03:54:43+00:00"
+  },
+  {
+   "id": "04ff5a7e",
+   "name": "block",
+   "label": "Block",
+   "value": "386",
+   "text": "386",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      285.0,
+      1265.0,
+      322.0,
+      1285.0
+     ]
+    }
+   ],
+   "index_value": "386",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "386"
+   },
+   "updated": "2026-11-18T03:54:47+00:00"
+  }
+ ],
+ "source": "2005-06-13_EASEMENT_B12659-P182_2005105105.pdf"
+}

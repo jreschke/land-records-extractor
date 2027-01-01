@@ -1,0 +1,256 @@
+{
+ "doc_id": "2008-06-02_DISCHMTG_B14027-P397_2008061065",
+ "fields": [
+  {
+   "id": "c0ad942c",
+   "name": "doc_type",
+   "label": "Doc Type",
+   "value": "DISCHMTG",
+   "text": "",
+   "on_page": true,
+   "boxes": [],
+   "index_value": "DISCHMTG",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": ""
+   },
+   "updated": "2026-11-18T03:58:15+00:00"
+  },
+  {
+   "id": "94af7157",
+   "name": "instrument_number",
+   "label": "Instrument Number",
+   "value": "2008061065",
+   "text": "2008061065",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1102.0,
+      205.0,
+      1240.0,
+      223.0
+     ]
+    }
+   ],
+   "index_value": "2008061065",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "2008061065"
+   },
+   "updated": "2026-11-18T04:03:10+00:00"
+  },
+  {
+   "id": "d16756e8",
+   "name": "recorded_date",
+   "label": "Recorded Date",
+   "value": "2008-06-02",
+   "text": "06/02/2008",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1151.0,
+      275.0,
+      1275.0,
+      293.0
+     ]
+    }
+   ],
+   "index_value": "2008-06-02",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "06/02/2008"
+   },
+   "updated": "2026-11-18T04:03:20+00:00"
+  },
+  {
+   "id": "013b92b3",
+   "name": "book_page",
+   "label": "Book / Page",
+   "value": "14027/397",
+   "text": "14027 PG 397",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1087.0,
+      240.0,
+      1246.0,
+      258.0
+     ]
+    }
+   ],
+   "index_value": "14027/397",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "14027 PG 397"
+   },
+   "updated": "2026-11-18T04:03:29+00:00"
+  },
+  {
+   "id": "a4622300",
+   "name": "direct_party",
+   "label": "Signor",
+   "value": "FORAN KATHLEEN",
+   "text": "KATHLEEN FORAN",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      608.0,
+      827.0,
+      831.0,
+      844.0
+     ]
+    }
+   ],
+   "index_value": "FORAN KATHLEEN",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "KATHLEEN FORAN"
+   },
+   "updated": "2026-11-18T04:03:41+00:00"
+  },
+  {
+   "id": "2e3109fe",
+   "name": "direct_party",
+   "label": "Signor",
+   "value": "CITIMORTGAGE INC",
+   "text": "CITIMORTGAGE, INC.",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      153.0,
+      1199.0,
+      552.0,
+      1230.0
+     ]
+    }
+   ],
+   "index_value": "CITIMORTGAGE INC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "CITIMORTGAGE, INC."
+   },
+   "updated": "2026-11-18T04:04:24+00:00"
+  },
+  {
+   "id": "20d031c6",
+   "name": "direct_party",
+   "label": "Signor",
+   "value": "ABN AMRO MORTGAGE GROUP INC",
+   "text": "ABN AMRO MORTGAGE GROUP, INC.",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      1353.0,
+      1199.0,
+      2035.0,
+      1230.0
+     ]
+    }
+   ],
+   "index_value": "ABN AMRO MORTGAGE GROUP INC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "ABN AMRO MORTGAGE GROUP, INC."
+   },
+   "updated": "2026-11-18T04:04:31+00:00"
+  },
+  {
+   "id": "3cfdb0d2",
+   "name": "direct_party",
+   "label": "Signor",
+   "value": "FORAN JOHN",
+   "text": "JOHN FORAN",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      354.0,
+      1379.0,
+      599.0,
+      1404.0
+     ]
+    }
+   ],
+   "index_value": "FORAN JOHN",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "JOHN FORAN"
+   },
+   "updated": "2026-11-18T04:04:41+00:00"
+  },
+  {
+   "id": "e0c59555",
+   "name": "indirect_party",
+   "label": "Borrower",
+   "value": "FORAN KATHLEEN",
+   "text": "KATHLEEN FORAN",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      608.0,
+      827.0,
+      831.0,
+      844.0
+     ]
+    }
+   ],
+   "index_value": "FORAN KATHLEEN",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "KATHLEEN FORAN"
+   },
+   "updated": "2026-11-18T04:04:49+00:00"
+  },
+  {
+   "id": "e4d17ad8",
+   "name": "indirect_party",
+   "label": "Borrower",
+   "value": "FORAN JOHN",
+   "text": "JOHN FORAN",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      354.0,
+      1379.0,
+      599.0,
+      1404.0
+     ]
+    }
+   ],
+   "index_value": "FORAN JOHN",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "JOHN FORAN"
+   },
+   "updated": "2026-11-18T04:04:53+00:00"
+  }
+ ],
+ "source": "2008-06-02_DISCHMTG_B14027-P397_2008061065.pdf"
+}

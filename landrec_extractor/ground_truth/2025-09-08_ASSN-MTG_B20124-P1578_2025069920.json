@@ -1,0 +1,239 @@
+{
+ "doc_id": "2025-09-08_ASSN-MTG_B20124-P1578_2025069920",
+ "fields": [
+  {
+   "id": "d4e3f606",
+   "name": "doc_type",
+   "label": "Doc Type",
+   "value": "ASSN MTG",
+   "text": "",
+   "on_page": false,
+   "boxes": [],
+   "index_value": "ASSN MTG",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": ""
+   },
+   "updated": "2026-11-19T03:28:04+00:00"
+  },
+  {
+   "id": "a509a05a",
+   "name": "instrument_number",
+   "label": "Instrument Number",
+   "value": "2025069920",
+   "text": "2025069920",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1661.0,
+      307.0,
+      1878.0,
+      335.0
+     ]
+    }
+   ],
+   "index_value": "2025069920",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "2025069920"
+   },
+   "updated": "2026-11-19T03:28:08+00:00"
+  },
+  {
+   "id": "22f232d9",
+   "name": "recorded_date",
+   "label": "Recorded Date",
+   "value": "2025-09-08",
+   "text": "09/08/2025",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1735.0,
+      405.0,
+      1929.0,
+      433.0
+     ]
+    }
+   ],
+   "index_value": "2025-09-08",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "09/08/2025"
+   },
+   "updated": "2026-11-19T03:28:10+00:00"
+  },
+  {
+   "id": "9eea83d6",
+   "name": "book_page",
+   "label": "Book / Page",
+   "value": "20124/1578",
+   "text": "20124 PG 1578",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1633.0,
+      356.0,
+      1906.0,
+      384.0
+     ]
+    }
+   ],
+   "index_value": "20124/1578",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "20124 PG 1578"
+   },
+   "updated": "2026-11-19T03:28:15+00:00"
+  },
+  {
+   "id": "6cf6144d",
+   "name": "direct_party",
+   "label": "Grantor",
+   "value": "CONSTRUCTIVE LOANS LLC",
+   "text": "CONSTRUCTIVE LOANS LLC",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      927.0,
+      1165.0,
+      1420.0,
+      1204.0
+     ]
+    }
+   ],
+   "index_value": "CONSTRUCTIVE LOANS LLC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "CONSTRUCTIVE LOANS LLC"
+   },
+   "updated": "2026-11-19T03:28:54+00:00"
+  },
+  {
+   "id": "c16f13e2",
+   "name": "direct_party",
+   "label": "Grantor",
+   "value": "11 SPRUNG BH LLC",
+   "text": "11 SPRUNG BH LLC",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      921.0,
+      1235.0,
+      1255.0,
+      1274.0
+     ]
+    }
+   ],
+   "index_value": "11 SPRUNG BH LLC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "rapidocr+remove_color",
+    "text": "11 SPRUNG BH LLC"
+   },
+   "updated": "2026-11-19T03:29:26+00:00"
+  },
+  {
+   "id": "6c8e4649",
+   "name": "indirect_party",
+   "label": "Grantee",
+   "value": "WILMINGTON SAVINGS FUND SOCIETY FSB",
+   "text": "Wilmington Savings Fund Society, FSB,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      555.0,
+      1264.0,
+      1324.0,
+      1305.0
+     ]
+    }
+   ],
+   "index_value": "WILMINGTON SAVINGS FUND SOCIETY FSB",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "Wilmington Savings Fund Society, FSB,"
+   },
+   "updated": "2026-11-19T03:29:37+00:00"
+  },
+  {
+   "id": "7f49ca9c",
+   "name": "indirect_party",
+   "label": "Grantee",
+   "value": "RESIDENTIAL MORTGAGE AGGREGATION TRUST",
+   "text": "RESIDENTIAL MORTGAGE AGGREGATION TRUST",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      923.0,
+      1804.0,
+      1384.0,
+      1843.0
+     ]
+    },
+    {
+     "page": 2,
+     "box": [
+      919.0,
+      1853.0,
+      1305.0,
+      1893.0
+     ]
+    }
+   ],
+   "index_value": "RESIDENTIAL MORTGAGE AGGREGATION TRUST",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "RESIDENTIAL MORTGAGE AGGREGATION TRUST"
+   },
+   "updated": "2026-11-19T03:29:41+00:00"
+  },
+  {
+   "id": "9758ac20",
+   "name": "town",
+   "label": "Town",
+   "value": "TOMS RIV",
+   "text": "TOMS RIVER,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 3,
+     "box": [
+      1047.0,
+      1759.0,
+      1326.0,
+      1796.0
+     ]
+    }
+   ],
+   "index_value": "TOMS RIV",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "TOMS RIVER,"
+   },
+   "updated": "2026-11-19T03:30:29+00:00"
+  }
+ ],
+ "source": "2025-09-08_ASSN-MTG_B20124-P1578_2025069920.pdf"
+}

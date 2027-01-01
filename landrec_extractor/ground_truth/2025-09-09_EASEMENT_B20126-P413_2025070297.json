@@ -1,0 +1,265 @@
+{
+ "doc_id": "2025-09-09_EASEMENT_B20126-P413_2025070297",
+ "fields": [
+  {
+   "id": "ea207a7c",
+   "name": "doc_type",
+   "label": "Doc Type",
+   "value": "EASEMENT",
+   "text": "",
+   "on_page": false,
+   "boxes": [],
+   "index_value": "EASEMENT",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": ""
+   },
+   "updated": "2026-11-19T03:39:19+00:00"
+  },
+  {
+   "id": "9e3152b7",
+   "name": "instrument_number",
+   "label": "Instrument Number",
+   "value": "2025070297",
+   "text": "2025070297",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1871.0,
+      197.0,
+      2093.0,
+      227.0
+     ]
+    }
+   ],
+   "index_value": "2025070297",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "2025070297"
+   },
+   "updated": "2026-11-19T03:39:22+00:00"
+  },
+  {
+   "id": "ed984149",
+   "name": "recorded_date",
+   "label": "Recorded Date",
+   "value": "2025-09-09",
+   "text": "09/09/2025",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1895.0,
+      296.0,
+      2116.0,
+      329.0
+     ]
+    }
+   ],
+   "index_value": "2025-09-09",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "09/09/2025"
+   },
+   "updated": "2026-11-19T03:39:24+00:00"
+  },
+  {
+   "id": "7a1515d4",
+   "name": "book_page",
+   "label": "Book / Page",
+   "value": "20126/413",
+   "text": "BK 20126 PG 413",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1759.0,
+      247.0,
+      2093.0,
+      277.0
+     ]
+    }
+   ],
+   "index_value": "20126/413",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "Be 20126 PG 412"
+   },
+   "updated": "2026-11-19T03:39:47+00:00"
+  },
+  {
+   "id": "1926351b",
+   "name": "town",
+   "label": "Town",
+   "value": "JACKSON",
+   "text": "Jackson,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      730.0,
+      646.0,
+      899.0,
+      689.0
+     ]
+    }
+   ],
+   "index_value": "JACKSON",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "Jackson,"
+   },
+   "updated": "2026-11-19T03:40:05+00:00"
+  },
+  {
+   "id": "778b1e54",
+   "name": "block",
+   "label": "Block",
+   "value": "601",
+   "text": "LOCK: 601",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      365.0,
+      2051.0,
+      543.0,
+      2107.0
+     ]
+    }
+   ],
+   "index_value": "601",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "LOCK: 601"
+   },
+   "updated": "2026-11-19T03:40:07+00:00"
+  },
+  {
+   "id": "0c1f51e2",
+   "name": "lot",
+   "label": "Lot",
+   "value": "1.02 & 42",
+   "text": "1.02 and 42",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      305.0,
+      1108.0,
+      546.0,
+      1143.0
+     ]
+    }
+   ],
+   "index_value": "1.02 & 42",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "tesseract+remove_color",
+    "text": "1.02 and 42"
+   },
+   "updated": "2026-11-19T03:40:35+00:00"
+  },
+  {
+   "id": "3bb10fa8",
+   "name": "return_to",
+   "label": "Return To",
+   "value": "NEW JERSEY NATURAL GAS",
+   "text": "New Jersey Natural Gas",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 1,
+     "box": [
+      1197.0,
+      1122.0,
+      1589.0,
+      1166.0
+     ]
+    }
+   ],
+   "index_value": "NEW JERSEY NATURAL GAS",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "New Jersey Natural Gas"
+   },
+   "updated": "2026-11-19T03:40:40+00:00"
+  },
+  {
+   "id": "70599548",
+   "name": "direct_party",
+   "label": "Grantor",
+   "value": "METEDECONK NATIONAL GOLF CLUB INC",
+   "text": "Metedeconk National Golf Club, Inc.",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      1577.0,
+      533.0,
+      2252.0,
+      579.0
+     ]
+    },
+    {
+     "page": 2,
+     "box": [
+      303.0,
+      590.0,
+      381.0,
+      625.0
+     ]
+    }
+   ],
+   "index_value": "METEDECONK NATIONAL GOLF CLUB INC",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "Metedeconk National Golf Club, Inc."
+   },
+   "updated": "2026-11-19T03:40:44+00:00"
+  },
+  {
+   "id": "9995d4bf",
+   "name": "indirect_party",
+   "label": "Grantee",
+   "value": "NEW JERSEY NATURAL GAS COMPANY",
+   "text": "New Jersey Natural Gas Company,",
+   "on_page": true,
+   "boxes": [
+    {
+     "page": 2,
+     "box": [
+      1432.0,
+      648.0,
+      2206.0,
+      694.0
+     ]
+    }
+   ],
+   "index_value": "NEW JERSEY NATURAL GAS COMPANY",
+   "origin": "index",
+   "ocr_at_capture": {
+    "run": "index-locate",
+    "text": "New Jersey Natural Gas Company,"
+   },
+   "updated": "2026-11-19T03:40:53+00:00"
+  }
+ ],
+ "source": "2025-09-09_EASEMENT_B20126-P413_2025070297.pdf"
+}

@@ -1,0 +1,119 @@
+# All paths are relative to this file unless absolute.
+source_dir: ../ocean_county_samples      # PDFs / TIFs plus their .md index files
+workspace: workspace                     # cached page images, OCR runs, extracted fields (safe to delete)
+truth_dir: ground_truth                  # your verified expected values, one JSON per document (keep; commit to git)
+
+render:
+  dpi: 300                # used when a page has to be rasterised (vector PDFs)
+  use_embedded_image: true  # scanned PDFs: pull the original scan out instead of re-rendering
+  max_pixels: 40000000    # refuse pages larger than this (decompression-bomb guard)
+
+concurrency:
+  render_processes: 4     # stage 1: PyMuPDF is not thread-safe -> processes
+  ocr_threads: 4          # stage 2: one engine instance per thread
+  llm_concurrency: 2      # stage 3: keep <= the LLM server's parallel slots
+
+engines:
+  # mode: how the engine runs.  thread  = one instance per OCR thread
+  #                             shared  = one instance, calls take turns
+  #                             process = `workers` processes, each holding the model
+  # Rule of thumb: workers x threads <= physical cores. Memory is about workers x (model + one page).
+  tesseract:
+    lang: eng
+    psm: 3                # 3 = automatic page segmentation; try 11/12 for sparse forms
+    oem: 1
+  rapidocr:
+    intra_op_threads: 1   # threads per ONNX session; total = ocr_threads x this
+  paddleocr:
+    mode: process
+    workers: 1
+    threads: 4            # Paddle's own CPU threads per worker (omit = physical cores / workers)
+    recycle_after_pages: 50   # restart a worker after N pages to give its memory back
+    det_limit_side_len: 1920  # caps detector input; uncapped 300-dpi pages can use tens of GB on CPU
+    # enable_mkldnn: false    # uncomment if PaddleOCR fails on your CPU build
+    timeout_s: 900            # per page; on timeout the workers are killed + restarted, the page errors
+    # skip_when: {drawing_ink: ">0.08"}   # don't send map / plat pages to Paddle (bench + re-OCR); delete to include them
+  paddle_mobile:          # same adapter, PP-OCRv5 mobile det + rec models (downloaded on first use)
+    mode: process
+    workers: 1
+    threads: 4
+    recycle_after_pages: 50
+    det_limit_side_len: 1920
+    timeout_s: 900
+  docling:
+    mode: process
+    workers: 1
+    threads: 4            # Docling / torch threads per worker
+    artifacts_path: ~/.cache/docling/models   # from `docling-tools models download`; offline, no re-download
+    timeout_s: 900
+    recycle_after_pages: 50
+  mineru:
+    mode: shared          # one `mineru` process at a time; it uses several cores itself
+    timeout_s: 120         # per parse; a stuck parse (safetensors start-up deadlock) is killed and retried once
+    # MinerU 4.x, local only (the adapter refuses --remote). The CLI changes between releases:
+    command: ["mineru-kit", "parse", "{input}", "-o", "{output}", "-f", "middle_json", "--tier", "basic", "--ocr-mode", "ocr"]
+    result_glob: "*.json"
+  cloud:                  # Azure Document Intelligence "read"; keys come from the environment
+    endpoint_env: AZURE_DI_ENDPOINT
+    key_env: AZURE_DI_KEY
+
+routing:
+  # First pass. Every rule whose `when` conditions all hold is applied in order:
+  # preprocess steps accumulate, the last `engine` wins.
+  # Metrics: dpi, skew_deg, abs_skew_deg, blur, contrast, speckle, color_fraction, dark_fraction,
+  #          drawing_ink (map / plat / survey linework; ~0 on text and forms), has_native_text
+  default_engine: tesseract
+  rules:
+    - name: born-digital
+      when: {has_native_text: "==1"}
+      engine: native
+    - name: colour-watermark-or-stamp
+      when: {color_fraction: ">0.002"}
+      preprocess: [remove_color]
+    - name: skewed
+      when: {abs_skew_deg: ">0.6"}
+      preprocess: [deskew]
+    - name: low-resolution
+      when: {dpi: "<200"}
+      preprocess: [upscale]
+    - name: speckled
+      when: {speckle: ">0.35"}
+      preprocess: [denoise]
+    - name: map-or-plat            # rotated labels on linework: RapidOCR handles them, Tesseract does not
+      when: {drawing_ink: ">0.08"}
+      engine: rapidocr
+
+reocr:
+  # Second pass. A page whose first-pass OCR trips any trigger is retried with each
+  # attempt below; the run with the best score becomes the active one.
+  # OCR metrics: mean_conf, low_conf_share, garbage_ratio, n_words
+  enabled: true
+  trigger_any:
+    mean_conf: "<0.80"
+    low_conf_share: ">0.25"
+    garbage_ratio: ">0.12"
+  attempts:
+    - {engine: rapidocr, preprocess: [remove_color]}
+    - {engine: tesseract, preprocess: [remove_color, deskew, binarize]}
+
+extract:
+  order: [lift, regex, ml, llm]   # earlier source wins when two disagree on a single-valued field
+  regex: {enabled: true}
+  ml: {enabled: false}
+  llm:
+    enabled: true
+    backend: langextract      # "openai" (any OpenAI-compatible server) or "langextract"
+    base_url: http://localhost:11434/v1    # Ollama. vLLM: http://localhost:8000/v1
+    model: qwen3:8b           # also classifies the doc type (llm_template.classify)
+    max_char_buffer: 6000     # langextract chunk size (chars)
+    max_workers: 2            # langextract parallel chunk calls
+    api_key_env: LLM_API_KEY  # unset is fine for local servers
+    max_chars: 24000          # longer documents are split into overlapping page windows
+    timeout_s: 180
+  lift:                       # datalab lift, a 9B vision model; reads the PDF itself, see lift_template.py
+    enabled: true
+    base_url: http://localhost:8000/v1     # start it with scripts/serve_lift.sh
+    model: lift
+    max_output_tokens: 4096
+    dpi: 150                  # lift renders at 96 by default; 150 reads more of the small recording stamps
+    timeout_s: 300            # doc-type call only
